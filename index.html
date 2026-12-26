@@ -11,20 +11,23 @@
   header{background:var(--ink);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
   header .brand{font-weight:700;font-size:18px;letter-spacing:.5px}
   header .brand b{color:var(--gold)}
-  .tag{font-size:12px;opacity:.85;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:3px 10px}
+  .tag{font-size:12px;opacity:.9;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:3px 10px}
   .wrap{max-width:1080px;margin:0 auto;padding:16px;display:grid;grid-template-columns:360px 1fr;gap:16px}
   @media(max-width:820px){.wrap{grid-template-columns:1fr}}
   .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
   .card h2{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:#5a5344}
-  .field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+  .field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0}
   .field label{font-size:13px;color:#4a4438}
-  input[type=text],input[type=number]{width:130px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:14px;text-align:right;background:#fffdf8}
-  input[type=text]{text-align:left;width:170px}
+  input[type=text],input[type=number]{width:120px;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font-size:15px;text-align:right;background:#fffdf8}
+  input[type=text]{text-align:left;width:100%}
+  input:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .ro{width:120px;text-align:right;font-size:15px;padding:7px 8px;color:#5a5344;background:#f0ece1;border-radius:6px;border:1px solid var(--line)}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
   th:first-child,td:first-child{text-align:left}
   th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#6b6353}
-  .verdict{background:var(--ink);color:#fff;border-radius:10px;padding:16px;margin-bottom:12px}
+  .verdict{background:var(--ink);color:#fff;border-radius:10px;padding:16px;margin-bottom:12px;transition:box-shadow .25s}
+  .verdict.flash{box-shadow:0 0 0 3px var(--gold)}
   .verdict .big{font-size:30px;font-weight:700;color:var(--gold);line-height:1.1}
   .verdict .sub{opacity:.85;font-size:13px;margin-top:4px}
   .kpis{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
@@ -32,15 +35,17 @@
   .kpi b{display:block;font-size:18px;color:var(--gold)}
   .kpi span{font-size:11px;opacity:.8}
   .pos{color:var(--good);font-weight:600}.neg{color:var(--bad)}
-  .bar{height:9px;border-radius:5px;background:#eee;overflow:hidden;min-width:60px}
+  .bar{height:9px;border-radius:5px;background:#eee;overflow:hidden;min-width:50px}
   .bar i{display:block;height:100%}
   .btns{display:flex;gap:8px;flex-wrap:wrap}
-  button{cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:9px 14px;font-size:14px}
+  button{cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:10px 14px;font-size:14px}
   button.alt{background:#fff;color:var(--ink)}
+  button:active{transform:translateY(1px)}
   .note{font-size:12px;color:#7a7161;margin-top:8px}
   .stamp{font-size:11px;color:#8a8272;margin-top:6px}
-  #rows input{width:68px;padding:5px 4px;font-size:13px}
+  #rows input{width:66px;padding:6px 4px;font-size:14px}
   #rows .field label{font-size:12px}
+  .updated{color:var(--gold);font-size:12px;font-weight:600}
   @media print{.no-print{display:none}.wrap{grid-template-columns:1fr}}
 </style>
 </head>
@@ -53,20 +58,22 @@
   <div class="col-in">
     <div class="card">
       <h2>Trade area</h2>
-      <div class="field"><label>Corner</label><input type="text" id="corner" value="S 6th Ave &amp; E 22nd St, Tucson AZ"></div>
-      <div class="field"><label>Radius (km)</label><input type="number" id="radius" value="2.4" step="0.1"></div>
-      <div class="field"><label>Population</label><input type="number" id="pop" value="17750"></div>
-      <div class="field"><label>Households</label><input type="number" id="hh" value="7581"></div>
-      <div class="field"><label>Median HH income</label><input type="number" id="med" value="55614"></div>
-      <div class="field"><label>US median income</label><input type="number" id="usmed" value="81604"></div>
+      <div class="field"><label>Corner (label)</label><input type="text" id="corner" value="S 6th Ave &amp; E 22nd St, Tucson AZ" oninput="calc()"></div>
+      <div class="field"><label>Radius (km, note)</label><input type="number" id="radius" value="2.4" step="0.1" oninput="calc()"></div>
+      <div class="field"><label>Population</label><input type="number" id="pop" value="17750" oninput="calc()"></div>
+      <div class="field"><label>People per household</label><input type="number" id="pph" value="2.34" step="0.01" oninput="calc()"></div>
+      <div class="field"><label>Households (calculated)</label><span class="ro" id="hhOut">—</span></div>
+      <div class="field"><label>Median HH income</label><input type="number" id="med" value="55614" oninput="calc()"></div>
+      <div class="field"><label>US median income</label><input type="number" id="usmed" value="81604" oninput="calc()"></div>
     </div>
     <div class="card">
-      <h2>Categories (spend / store, stores, avg revenue)</h2>
+      <h2>Categories — spend / household, stores, avg revenue</h2>
       <div id="rows"></div>
-      <div class="note">Spend = $ per household per year. Grocery &amp; dining are BLS-sourced; the rest are assumed shares — replace with real inputs.</div>
+      <div class="note">Spend = $ per household per year. Grocery &amp; dining are BLS-sourced; the rest are assumed shares. Households = population ÷ people-per-household, so changing Population moves every number.</div>
     </div>
     <div class="btns no-print">
       <button onclick="calc()">Recalculate</button>
+      <button class="alt" onclick="reset()">Reset to sample</button>
       <button class="alt" onclick="window.print()">Print / PDF</button>
       <button class="alt" onclick="save()">Save</button>
       <button class="alt" onclick="document.getElementById('loadf').click()">Load</button>
@@ -76,13 +83,13 @@
   </div>
 
   <div class="col-out">
-    <div class="verdict">
+    <div class="verdict" id="vc">
       <div class="big" id="vBig">—</div>
       <div class="sub" id="vSub">—</div>
       <div class="kpis" id="vKpis"></div>
     </div>
     <div class="card">
-      <h2>Demand vs Supply gap</h2>
+      <h2>Demand vs Supply gap <span id="updated" class="updated no-print"></span></h2>
       <table>
         <thead><tr><th>Category</th><th>Demand $/yr</th><th>Supply $/yr</th><th>Gap $/yr</th><th></th></tr></thead>
         <tbody id="tbl"></tbody>
@@ -94,69 +101,80 @@
 </div>
 
 <script>
-const CATS = [
-  {name:"Grocery",  spend:6053, stores:5,  rev:25000000, sourced:true},
-  {name:"Dining",   spend:3933, stores:59, rev:1200000,  sourced:true},
-  {name:"Coffee",   spend:787,  stores:12, rev:700000,   sourced:false},
-  {name:"Gym",      spend:1091, stores:4,  rev:1500000,  sourced:false},
-  {name:"Pharmacy", spend:1540, stores:1,  rev:4000000,  sourced:false},
-  {name:"Hardware", spend:627,  stores:1,  rev:1500000,  sourced:false}
-];
+const DEFAULTS = {
+  corner:"S 6th Ave & E 22nd St, Tucson AZ", radius:2.4, pop:17750, pph:2.34, med:55614, usmed:81604,
+  cats:[
+    {name:"Grocery",  spend:6053, stores:5,  rev:25000000, sourced:true},
+    {name:"Dining",   spend:3933, stores:59, rev:1200000,  sourced:true},
+    {name:"Coffee",   spend:787,  stores:12, rev:700000,   sourced:false},
+    {name:"Gym",      spend:1091, stores:4,  rev:1500000,   sourced:false},
+    {name:"Pharmacy", spend:1540, stores:1,  rev:4000000,   sourced:false},
+    {name:"Hardware", spend:627,  stores:1,  rev:1500000,   sourced:false}
+  ]
+};
+let CATS = DEFAULTS.cats.map(c=>({...c}));
+const $id = id => document.getElementById(id);
+const P = v => { const n = Number(String(v).replace(/[^0-9.\-]/g,'')); return isFinite(n)?n:0; };
 function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function money(n){return '$'+Math.round(n).toLocaleString();}
+function money(n){return '$'+Math.round(Math.abs(n)).toLocaleString();}
 
 function buildRows(){
-  const box=document.getElementById('rows');
-  box.innerHTML=CATS.map((c,i)=>`
+  $id('rows').innerHTML = CATS.map((c,i)=>`
     <div class="field"><label style="flex:1">${c.name}${c.sourced?'':' *'}</label>
-      <input type="number" id="sp${i}" value="${c.spend}">
-      <input type="number" id="st${i}" value="${c.stores}">
-      <input type="number" id="rv${i}" value="${c.rev}">
+      <input type="number" id="sp${i}" value="${c.spend}" oninput="calc()">
+      <input type="number" id="st${i}" value="${c.stores}" oninput="calc()">
+      <input type="number" id="rv${i}" value="${c.rev}" oninput="calc()">
     </div>`).join('')+
-    `<div class="field" style="opacity:.7"><label style="flex:1"></label><span style="width:68px;text-align:center;font-size:11px">spend/hh</span><span style="width:68px;text-align:center;font-size:11px">stores</span><span style="width:68px;text-align:center;font-size:11px">avg rev</span></div>`;
+    `<div class="field" style="opacity:.7"><label style="flex:1"></label><span style="width:66px;text-align:center;font-size:11px">spend/hh</span><span style="width:66px;text-align:center;font-size:11px">stores</span><span style="width:66px;text-align:center;font-size:11px">avg rev</span></div>`;
 }
 
 function calc(){
-  const hh=+document.getElementById('hh').value||0;
-  const med=+document.getElementById('med').value||0;
-  const us=+document.getElementById('usmed').value||0;
-  const idx=us?med/us:1;
+  const pop=P($id('pop').value), pph=P($id('pph').value)||2.34;
+  const hh = pph>0 ? pop/pph : 0;
+  const med=P($id('med').value), usm=P($id('usmed').value);
+  const idx = usm ? med/usm : 1;
   const arr=CATS.map((c,i)=>{
-    const spend=+document.getElementById('sp'+i).value||0;
-    const stores=+document.getElementById('st'+i).value||0;
-    const rev=+document.getElementById('rv'+i).value||0;
+    const spend=P($id('sp'+i).value), stores=P($id('st'+i).value), rev=P($id('rv'+i).value);
     const demand=hh*spend*idx, supply=stores*rev;
     return {name:c.name, demand, supply, gap:demand-supply};
   }).sort((a,b)=>b.gap-a.gap);
   const maxAbs=Math.max(1,...arr.map(r=>Math.abs(r.gap)));
-  document.getElementById('tbl').innerHTML=arr.map(r=>{
-    const cls=r.gap>=0?'pos':'neg';
+  $id('tbl').innerHTML=arr.map(r=>{
+    const cls=r.gap>=0?'pos':'neg', col=r.gap>=0?'var(--good)':'var(--bad)';
     const w=Math.max(4,Math.abs(r.gap)/maxAbs*100);
-    const col=r.gap>=0?'var(--good)':'var(--bad)';
     return `<tr><td>${r.name}</td><td>${money(r.demand)}</td><td>${money(r.supply)}</td>
-      <td class="${cls}">${r.gap>=0?'+':'−'}${money(Math.abs(r.gap)).slice(1)}</td>
+      <td class="${cls}">${r.gap>=0?'+':'−'}${money(r.gap).slice(1)}</td>
       <td><div class="bar"><i style="width:${w}%;background:${col}"></i></div></td></tr>`;
   }).join('');
   const top=arr[0];
-  document.getElementById('vBig').textContent=top.gap>0?top.name+' is missing':'No gap — area is saturated';
-  document.getElementById('vSub').textContent=top.gap>0
-    ? `Biggest unmet demand: $${Math.round(top.gap/1e6*10)/10}M/yr (~${money(top.gap/(hh||1))} per household). Capture is a fraction of that.`
-    : `Every category is covered. Highest gap is ${top.name} at ${money(top.gap)}/yr.`;
-  document.getElementById('vKpis').innerHTML=
-    `<div class="kpi"><b>${hh.toLocaleString()}</b><span>households</span></div>
-     <div class="kpi"><b>${document.getElementById('pop').value}</b><span>people</span></div>
-     <div class="kpi"><b>${(med/us||0).toFixed(2)}</b><span>income index</span></div>
+  $id('vBig').textContent = top && top.gap>0 ? top.name+' is missing' : 'No gap — area is saturated';
+  $id('vSub').textContent = top && top.gap>0
+    ? `Biggest unmet demand: ${money(top.gap)}/yr (~${money(top.gap/(hh||1))} per household). Capture is a fraction of that.`
+    : `Every category is covered. Highest is ${top?top.name:'—'} at ${top?money(top.gap):'—'}/yr.`;
+  $id('hhOut').textContent = Math.round(hh).toLocaleString();
+  $id('vKpis').innerHTML =
+    `<div class="kpi"><b>${pop.toLocaleString()}</b><span>people</span></div>
+     <div class="kpi"><b>${Math.round(hh).toLocaleString()}</b><span>households</span></div>
+     <div class="kpi"><b>${idx.toFixed(2)}</b><span>income index</span></div>
      <div class="kpi"><b>${arr.filter(r=>r.gap>0).length}</b><span>underserved</span></div>`;
-  document.getElementById('srcnote').textContent=
-    "Demand = households × spend × income index. Supply = stores × avg revenue. ESTIMATE — grocery & dining spend from BLS CEX 2023; other spend and all revenue figures are assumptions. Verify vacancies on the ground.";
+  $id('srcnote').textContent =
+    "Demand = households x spend x income index (households = population / people-per-household). Supply = stores x avg revenue. ESTIMATE — grocery & dining spend from BLS CEX 2023; other spend and all revenue figures are assumptions. Verify vacancies on the ground.";
+  $id('updated').textContent = 'updated '+new Date().toLocaleTimeString();
+  const vc=$id('vc'); vc.classList.add('flash'); setTimeout(()=>vc.classList.remove('flash'),250);
 }
 
+function reset(){ loadDefaults(); }
+function loadDefaults(){
+  CATS = DEFAULTS.cats.map(c=>({...c}));
+  $id('corner').value=DEFAULTS.corner; $id('radius').value=DEFAULTS.radius;
+  $id('pop').value=DEFAULTS.pop; $id('pph').value=DEFAULTS.pph;
+  $id('med').value=DEFAULTS.med; $id('usmed').value=DEFAULTS.usmed;
+  buildRows(); calc();
+}
 function save(){
-  const o={corner:document.getElementById('corner').value,radius:+document.getElementById('radius').value,
-    pop:+document.getElementById('pop').value,hh:+document.getElementById('hh').value,
-    med:+document.getElementById('med').value,usmed:+document.getElementById('usmed').value,
-    cats:CATS.map((c,i)=>({name:c.name,spend:+document.getElementById('sp'+i).value,
-      stores:+document.getElementById('st'+i).value,rev:+document.getElementById('rv'+i).value}))};
+  const o={corner:$id('corner').value,radius:P($id('radius').value),pop:P($id('pop').value),
+    pph:P($id('pph').value),med:P($id('med').value),usmed:P($id('usmed').value),
+    cats:CATS.map((c,i)=>({name:c.name,spend:P($id('sp'+i).value),stores:P($id('st'+i).value),rev:P($id('rv'+i).value)}))};
   const a=document.createElement('a');
   a.href='data:application/json,'+encodeURIComponent(JSON.stringify(o,null,2));
   a.download='mainstreet-'+localDate()+'.json';a.click();
@@ -164,24 +182,21 @@ function save(){
 function load(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=e=>{const o=JSON.parse(e.target.result);
-    document.getElementById('corner').value=o.corner||'';
-    document.getElementById('radius').value=o.radius??2.4;
-    document.getElementById('pop').value=o.pop??0;
-    document.getElementById('hh').value=o.hh??0;
-    document.getElementById('med').value=o.med??0;
-    document.getElementById('usmed').value=o.usmed??81604;
-    (o.cats||[]).forEach((c,i)=>{const s=document.getElementById('sp'+i);if(s){s.value=c.spend;document.getElementById('st'+i).value=c.stores;document.getElementById('rv'+i).value=c.rev;}});
-    calc();};r.readAsText(f);
+    $id('corner').value=o.corner||''; $id('radius').value=o.radius??2.4;
+    $id('pop').value=o.pop??0; $id('pph').value=o.pph??2.34;
+    $id('med').value=o.med??0; $id('usmed').value=o.usmed??81604;
+    if(o.cats) CATS = o.cats.map(c=>({name:c.name,spend:c.spend,stores:c.stores,rev:c.rev,sourced:false}));
+    buildRows(); calc();};r.readAsText(f);
 }
 function copySummary(){
   const rows=[...document.querySelectorAll('#tbl tr')].map(t=>[...t.children].slice(0,4).map(x=>x.textContent).join(' | ')).join('\n');
-  navigator.clipboard.writeText(document.getElementById('corner').value+'\n'+document.getElementById('vBig').textContent+'\n'+rows);
-  event.target.textContent='Copied ✓';
+  const txt=$id('corner').value+'\n'+$id('vBig').textContent+'\n'+rows;
+  if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>{$id('updated').textContent='copied ✓';});}
+  else{alert(txt);}
 }
+$id('stamp').textContent='Run '+localDate()+' · MainStreet';
 buildRows();
-document.getElementById('stamp').textContent='Run '+localDate()+' · MainStreet';
 calc();
-document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
 </script>
 </body>
 </html>
