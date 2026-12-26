@@ -4,13 +4,15 @@ A single-file retail gap analyzer. Part of the `Main*` family (MainLand = land,
 MainLine = underground utilities, **MainStreet = retail**).
 
 Open `index.html` — no build, no dependencies, works offline.
+Live: https://richesmain-prog.github.io/mainstreet/
 
 ## What it does
 
 Finds businesses a trade area is **missing** by comparing local consumer demand against
-the supply already there:
+the supply already there. **Population drives everything** — change it and every number moves.
 
 ```
+households = population ÷ people-per-household      (default 2.34)
 demand = households × per-household spend in the category × income index
 supply = number of existing stores × average store revenue
 gap    = demand − supply        # positive = underserved
